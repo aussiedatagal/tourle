@@ -38,3 +38,6 @@ __pycache__/
 /playwright-report/
 /playwright/.cache/
 
+
+# research behind the page stays local
+research/
