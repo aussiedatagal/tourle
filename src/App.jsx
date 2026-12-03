@@ -10,8 +10,9 @@ import { DateSelector } from './components/DateSelector';
 import { Instructions } from './components/Instructions';
 import { Statistics } from './components/Statistics';
 import { themes } from './themes';
-import { getMostRecentAvailableDate, checkPuzzleExists, loadSolution } from './utils/puzzleLoader';
+import { getMostRecentAvailableDate, checkPuzzleExists, loadSolution, loadMonth, loadPuzzleIndex } from './utils/puzzleLoader';
 import { readLinkParams } from './utils/linkParams';
+import { LoadingOverlay } from './components/LoadingOverlay';
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -43,6 +44,13 @@ function App() {
       // (changing level) keep the date being played.
       const isFirstLoad = firstLoadRef.current;
       firstLoadRef.current = false;
+      if (isFirstLoad) {
+        // Start the slow downloads together rather than one after another
+        const now = new Date();
+        loadPuzzleIndex();
+        loadMonth(now.getFullYear(), now.getMonth() + 1);
+        if (linkParams.date) loadMonth(...linkParams.date.split('-').slice(0, 2));
+      }
       const savedDate = isFirstLoad ? linkParams.date : localStorage.getItem('tsp-selected-date');
       if (savedDate) {
         const [year, month, day] = savedDate.split('-');
@@ -134,7 +142,8 @@ function App() {
     undoLastMove,
     resetRoute,
     toggleSolution,
-    revealHardSolution
+    revealHardSolution,
+    isLoading
   } = useGameState(selectedDate, selectedDifficulty, setSelectedDate);
 
   useEffect(() => {
@@ -207,6 +216,7 @@ function App() {
           revealHardSolution={revealHardSolution}
           difficulty={selectedDifficulty}
         />
+        {isLoading && <LoadingOverlay />}
       </div>
 
       <Controls

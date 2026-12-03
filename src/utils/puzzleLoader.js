@@ -15,8 +15,28 @@ export function loadPuzzleIndex() {
   return indexPromise;
 }
 
+// A month of puzzles in one file (built by the same script), cached per month
+const monthPromises = new Map();
+
+export function loadMonth(year, month) {
+  const key = `${year}-${String(month).padStart(2, '0')}`;
+  if (!monthPromises.has(key)) {
+    monthPromises.set(key, fetch(`${BASE_URL}puzzles/${year}/${String(month).padStart(2, '0')}/month.json`)
+      .then(response => (response?.ok ? response.json() : null))
+      .then(bundle => (bundle && bundle.medium && typeof bundle.medium === 'object' ? bundle : null))
+      .catch(() => null));
+  }
+  return monthPromises.get(key);
+}
+
+async function puzzleFromMonth(year, month, day, difficulty) {
+  const bundle = await loadMonth(year, month);
+  return bundle?.[difficulty]?.[String(day).padStart(2, '0')] || null;
+}
+
 export function resetPuzzleIndex() {
   indexPromise = null;
+  monthPromises.clear();
 }
 
 function toDateString(year, month, day) {
@@ -38,6 +58,8 @@ async function loadIndexedPuzzle(dateStr, difficulty) {
   const found = latestOnOrBefore(dates, dateStr);
   if (!found) return null;
   const [year, month, day] = found.split('-');
+  const bundled = await puzzleFromMonth(year, month, day, difficulty);
+  if (bundled) return { puzzleData: bundled, isTest: false, actualDate: found };
   for (const path of [`${day}_${difficulty}.json`, `${day}.json`]) {
     try {
       const response = await fetch(`${BASE_URL}puzzles/${year}/${month}/${path}`);
@@ -56,6 +78,11 @@ export async function loadPuzzle(date = null, difficulty = 'medium') {
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
     date = { year, month, day };
+  }
+
+  const bundled = await puzzleFromMonth(date.year, date.month, date.day, difficulty);
+  if (bundled) {
+    return { puzzleData: bundled, isTest: false, actualDate: `${date.year}-${date.month}-${date.day}` };
   }
 
   const puzzlePath = `${BASE_URL}puzzles/${date.year}/${date.month}/${date.day}_${difficulty}.json`;
@@ -158,6 +185,11 @@ export async function loadPuzzle(date = null, difficulty = 'medium') {
 
 export async function loadSolution(puzzleDate, difficulty = 'medium') {
   const [year, month, day] = puzzleDate.split('-');
+  // Hard answers are deliberately not served, so only easy and medium here
+  if (difficulty !== 'hard') {
+    const bundled = await puzzleFromMonth(year, month, day, difficulty);
+    if (bundled?.optimal_route) return { date: puzzleDate, route: bundled.optimal_route };
+  }
   const solutionPath = `${BASE_URL}puzzles/${year}/${month}/${day}_${difficulty}_solution.json`;
 
   const getContentType = (response) => {

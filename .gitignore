@@ -44,3 +44,4 @@ research/
 
 # built from the puzzle files at dev and build time
 public/puzzles/index.json
+public/puzzles/*/*/month.json

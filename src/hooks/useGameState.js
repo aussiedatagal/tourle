@@ -15,6 +15,7 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
   const [routeAnimationProgress, setRouteAnimationProgress] = useState(1);
   const [attempts, setAttempts] = useState(0);
   const [currentAttemptStarted, setCurrentAttemptStarted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const reminderTimeoutRef = useRef(null);
   const solutionAnimationFrameRef = useRef(null);
   const routeAnimationRef = useRef(null);
@@ -23,6 +24,9 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
     // Wait until the app has chosen a date, or a default load of today's
     // puzzle can race with it and win
     if (selectedDate === null && onDateChange) return;
+    // A newer level or date replaces this load; its result is then ignored
+    let replaced = false;
+    setIsLoading(true);
     const loadForDate = async () => {
       try {
         const dateObj = selectedDate
@@ -34,6 +38,7 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
           : null;
 
         const { puzzleData, actualDate } = await loadPuzzle(dateObj, difficulty);
+        if (replaced) return;
 
         setPuzzleData(puzzleData);
         setRoute([]);
@@ -51,12 +56,18 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
           onDateChange(actualDate);
         }
       } catch (err) {
+        if (replaced) return;
         console.error(err);
         setPuzzleData(null);
+      } finally {
+        if (!replaced) setIsLoading(false);
       }
     };
 
     loadForDate();
+    return () => {
+      replaced = true;
+    };
   }, [selectedDate, difficulty, onDateChange]);
 
   const checkWinCondition = useCallback(() => {
@@ -493,7 +504,8 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
     undoLastMove,
     resetRoute,
     toggleSolution,
-    revealHardSolution
+    revealHardSolution,
+    isLoading
   };
 }
 

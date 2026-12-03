@@ -1,12 +1,18 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { loadPuzzle, loadSolution, resetPuzzleIndex, discoverAvailableDates, getMostRecentAvailableDate, checkPuzzleExists } from './puzzleLoader';
 
-// Mock fetch globally
-global.fetch = vi.fn();
+// Single puzzle and solution files go through fileFetch. Month files are
+// unavailable in these tests unless a test says otherwise, so the older
+// single-file path is what gets tested.
+const fileFetch = vi.fn();
+const withoutMonthFiles = (url) => (url.endsWith('month.json') ? Promise.resolve({ ok: false }) : fileFetch(url));
+global.fetch = vi.fn(withoutMonthFiles);
 
 describe('puzzleLoader', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    fileFetch.mockReset();
+    global.fetch.mockImplementation(withoutMonthFiles);
     resetPuzzleIndex();
   });
 
@@ -23,7 +29,7 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockPuzzle
       });
@@ -42,7 +48,7 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockPuzzle
       });
@@ -50,7 +56,7 @@ describe('puzzleLoader', () => {
       const dateObj = { year: '2025', month: '12', day: '01' };
       const result = await loadPuzzle(dateObj);
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/01_medium.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/01_medium.json');
       expect(result.puzzleData).toEqual(mockPuzzle);
       expect(result.isTest).toBe(false);
     });
@@ -63,7 +69,7 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockPuzzle
       });
@@ -71,7 +77,7 @@ describe('puzzleLoader', () => {
       const dateObj = { year: '2025', month: '12', day: '15' };
       await loadPuzzle(dateObj);
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/15_medium.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/15_medium.json');
     });
 
     it('should load puzzle with specified difficulty', async () => {
@@ -82,7 +88,7 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockPuzzle
       });
@@ -90,7 +96,7 @@ describe('puzzleLoader', () => {
       const dateObj = { year: '2025', month: '12', day: '15' };
       await loadPuzzle(dateObj, 'hard');
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/15_hard.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/15_hard.json');
     });
 
     it('should fallback to most recent puzzle when puzzle is not found', async () => {
@@ -106,7 +112,7 @@ describe('puzzleLoader', () => {
       // 2. Legacy format for same date (99) fails
       // 3. findMostRecentPuzzle checks 98_medium, 97_medium, ..., 25_medium
       
-      global.fetch.mockImplementation((url) => {
+      fileFetch.mockImplementation((url) => {
         if (url.includes('99_medium.json')) return Promise.resolve({ ok: false });
         if (url.includes('99.json')) return Promise.resolve({ ok: false });
         if (url.includes('25_medium.json')) return Promise.resolve({ 
@@ -133,12 +139,12 @@ describe('puzzleLoader', () => {
       };
 
       // First fetch fails (difficulty puzzle not found)
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: false
       });
 
       // Legacy format for same date succeeds
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockLegacyPuzzle
       });
@@ -146,15 +152,15 @@ describe('puzzleLoader', () => {
       const dateObj = { year: '2025', month: '12', day: '15' };
       const result = await loadPuzzle(dateObj, 'easy');
 
-      expect(global.fetch).toHaveBeenCalledTimes(2);
-      expect(global.fetch).toHaveBeenNthCalledWith(1, '/puzzles/2025/12/15_easy.json');
-      expect(global.fetch).toHaveBeenNthCalledWith(2, '/puzzles/2025/12/15.json');
+      expect(fileFetch).toHaveBeenCalledTimes(2);
+      expect(fileFetch).toHaveBeenNthCalledWith(1, '/puzzles/2025/12/15_easy.json');
+      expect(fileFetch).toHaveBeenNthCalledWith(2, '/puzzles/2025/12/15.json');
       expect(result.puzzleData).toEqual(mockLegacyPuzzle);
     });
 
     it('should throw error when both puzzle and fallback fail', async () => {
       // All fetches fail
-      global.fetch.mockResolvedValue({
+      fileFetch.mockResolvedValue({
         ok: false
       });
 
@@ -164,7 +170,7 @@ describe('puzzleLoader', () => {
     });
 
     it('should handle network errors gracefully', async () => {
-      global.fetch.mockRejectedValueOnce(new Error('Network error'));
+      fileFetch.mockRejectedValueOnce(new Error('Network error'));
 
       const dateObj = { year: '2025', month: '12', day: '01' };
 
@@ -184,14 +190,14 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockSolution
       });
 
       const result = await loadSolution('2025-12-15');
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/15_medium_solution.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/15_medium_solution.json');
       expect(result).toEqual(mockSolution);
     });
 
@@ -202,14 +208,14 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockSolution
       });
 
       await loadSolution('2025-12-15', 'hard');
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/15_hard_solution.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/15_hard_solution.json');
     });
 
     it('should parse date string correctly', async () => {
@@ -219,14 +225,14 @@ describe('puzzleLoader', () => {
         optimal_distance: 1000
       };
 
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockSolution
       });
 
       await loadSolution('2025-12-01');
 
-      expect(global.fetch).toHaveBeenCalledWith('/puzzles/2025/12/01_medium_solution.json');
+      expect(fileFetch).toHaveBeenCalledWith('/puzzles/2025/12/01_medium_solution.json');
     });
 
     it('should fallback to legacy solution format when difficulty solution not found', async () => {
@@ -237,27 +243,27 @@ describe('puzzleLoader', () => {
       };
 
       // First fetch fails (difficulty solution not found)
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: false
       });
 
       // Fallback to legacy format succeeds
-      global.fetch.mockResolvedValueOnce({
+      fileFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => mockSolution
       });
 
       const result = await loadSolution('2025-12-15', 'easy');
 
-      expect(global.fetch).toHaveBeenCalledTimes(2);
-      expect(global.fetch).toHaveBeenNthCalledWith(1, '/puzzles/2025/12/15_easy_solution.json');
-      expect(global.fetch).toHaveBeenNthCalledWith(2, '/puzzles/2025/12/15_solution.json');
+      expect(fileFetch).toHaveBeenCalledTimes(2);
+      expect(fileFetch).toHaveBeenNthCalledWith(1, '/puzzles/2025/12/15_easy_solution.json');
+      expect(fileFetch).toHaveBeenNthCalledWith(2, '/puzzles/2025/12/15_solution.json');
       expect(result).toEqual(mockSolution);
     });
 
     it('should throw error when solution is not found', async () => {
       // Both difficulty and legacy format fail
-      global.fetch.mockResolvedValue({
+      fileFetch.mockResolvedValue({
         ok: false
       });
 
@@ -265,7 +271,7 @@ describe('puzzleLoader', () => {
     });
 
     it('should handle network errors when loading solution', async () => {
-      global.fetch.mockRejectedValueOnce(new Error('Network error'));
+      fileFetch.mockRejectedValueOnce(new Error('Network error'));
 
       await expect(loadSolution('2025-12-15')).rejects.toThrow('Network error');
     });
@@ -312,6 +318,35 @@ describe('puzzleLoader', () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date(2027, 1, 14));
       expect(await getMostRecentAvailableDate('medium')).toBe('2027-01-06');
+    });
+  });
+
+  describe('with month files', () => {
+    const route = [{ type: 'north_pole', x: 500, y: 500 }, { type: 'house', id: 1, x: 100, y: 100 }, { type: 'north_pole', x: 500, y: 500 }];
+    const puzzle = level => ({ date: '2026-12-03', north_pole: { x: 500, y: 500 }, houses: [{ id: 1, x: 100, y: 100 }], optimal_distance: 1, optimal_route: route, level });
+    const bundle = { easy: { '03': puzzle('easy') }, medium: { '03': puzzle('medium') }, hard: { '03': puzzle('hard') } };
+
+    beforeEach(() => {
+      global.fetch.mockImplementation((url) => {
+        if (url.endsWith('2026/12/month.json')) return Promise.resolve({ ok: true, json: async () => bundle });
+        return Promise.resolve({ ok: false });
+      });
+    });
+
+    it('serves every level and day of a month from one download', async () => {
+      const easy = await loadPuzzle({ year: '2026', month: '12', day: '03' }, 'easy');
+      const hard = await loadPuzzle({ year: '2026', month: '12', day: '03' }, 'hard');
+      expect(easy.puzzleData.level).toBe('easy');
+      expect(hard.puzzleData.level).toBe('hard');
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives easy and medium answers from the month file', async () => {
+      expect(await loadSolution('2026-12-03', 'medium')).toEqual({ date: '2026-12-03', route });
+    });
+
+    it('never gives hard answers from the month file', async () => {
+      await expect(loadSolution('2026-12-03', 'hard')).rejects.toThrow();
     });
   });
 });
