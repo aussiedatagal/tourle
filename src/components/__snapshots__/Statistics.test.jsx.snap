@@ -211,7 +211,7 @@ exports[`Statistics > should match snapshot with many recent scores 1`] = `
                 Date:
               </span>
               <span>
-                12/29/2025
+                29/12/2025
               </span>
             </div>
           </div>
@@ -777,7 +777,7 @@ exports[`Statistics > should match snapshot with statistics data 1`] = `
                 Date:
               </span>
               <span>
-                12/29/2025
+                29/12/2025
               </span>
             </div>
           </div>

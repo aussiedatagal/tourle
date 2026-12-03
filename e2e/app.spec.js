@@ -72,6 +72,10 @@ async function getPageErrors(page) {
 
 test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
+    // Keep test runs out of the visit counts, and don't fail when the
+    // counter's host is unreachable (blocked networks, ad blockers)
+    await page.route('**/cdn.counter.dev/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     // Store console errors in page context for later assertion
     await page.addInitScript(() => {
       window.__consoleErrors = [];
@@ -624,6 +628,10 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
 
 test.describe('Mobile View Tests', () => {
   test.beforeEach(async ({ page }) => {
+    // Keep test runs out of the visit counts, and don't fail when the
+    // counter's host is unreachable (blocked networks, ad blockers)
+    await page.route('**/cdn.counter.dev/**', route =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     // Store console errors in page context for later assertion
     await page.addInitScript(() => {
       window.__consoleErrors = [];

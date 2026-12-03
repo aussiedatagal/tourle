@@ -199,10 +199,8 @@ export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, sho
       lastVisitedNodeRef.current = null;
       touchDragStateRef.current = { isDragging: false, dragStartNode: null, hasMoved: false, lastVisitedNode: null };
       touchHandledRef.current = false;
-
-      if (!hasMoved && endNode) {
-        state.onNodeClick(endNode.x, endNode.y);
-      }
+      // A tap was already handled on touchstart. Handling it again here
+      // would undo it, because a second tap on the last stop removes it.
     };
 
     // Use native event listeners with { passive: false } to allow preventDefault
@@ -435,8 +433,7 @@ export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, sho
         northPoleClickCountRef.current = 0;
       }, 2000);
     }
-    
-    onNodeClick(coords.x, coords.y);
+    // The node itself was handled on mousedown, so nothing more to do here.
   };
 
   return (

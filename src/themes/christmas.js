@@ -11,8 +11,8 @@ export const christmasTheme = {
   instructions: {
     title: "How to play:",
     items: [
-      "Click or drag from the North Pole (red square) to start",
-      "Click or drag to houses (white circles) to visit them",
+      "Tap or drag from the North Pole (the workshop in the middle) to start",
+      "Tap or drag to each house to drop off its present",
       "Return to the North Pole to complete the route",
       "Try to minimize your total distance!"
     ]

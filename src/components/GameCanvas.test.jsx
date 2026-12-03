@@ -165,13 +165,13 @@ describe('GameCanvas', () => {
     expect(canvasUtils.findNodeAt).toHaveBeenCalled();
   });
 
-  it('should handle touch end events', () => {
+  it('handles a tap once, on touch start, not again on touch end', () => {
     const onNodeClick = vi.fn();
     const { container } = render(
       <GameCanvas
         puzzleData={mockPuzzleData}
-        route={[]}
-        visitedHouses={new Set()}
+        route={[{ type: 'north_pole', x: 500, y: 500 }, { type: 'house', id: 1, x: 200, y: 200 }]}
+        visitedHouses={new Set([1])}
         gameComplete={false}
         showingSolution={false}
         solutionRoute={null}
@@ -183,33 +183,43 @@ describe('GameCanvas', () => {
     );
 
     const canvas = container.querySelector('canvas');
-    
-    // First touch start to set drag state
+    canvas.getBoundingClientRect = vi.fn(() => ({ left: 0, top: 0, width: 500, height: 500 }));
     canvasUtils.getCanvasCoords.mockReturnValue({ x: 500, y: 500 });
     canvasUtils.findNodeAt.mockReturnValue({ type: 'north_pole', x: 500, y: 500 });
-    
-    fireEvent.touchStart(canvas, {
-      touches: [{ clientX: 250, clientY: 250 }]
-    });
 
-    // Then touch end with a different node
-    canvasUtils.getCanvasCoords.mockReturnValue({ x: 200, y: 200 });
-    canvasUtils.findNodeAt.mockReturnValue({ type: 'house', id: 1, x: 200, y: 200 });
-    
-    // Mock getBoundingClientRect for touch end handler
-    canvas.getBoundingClientRect = vi.fn(() => ({
-      left: 0,
-      top: 0,
-      width: 500,
-      height: 500
-    }));
-    
-    fireEvent.touchEnd(canvas, {
-      changedTouches: [{ clientX: 100, clientY: 100 }]
-    });
+    fireEvent.touchStart(canvas, { touches: [{ clientX: 250, clientY: 250 }] });
+    fireEvent.touchEnd(canvas, { changedTouches: [{ clientX: 250, clientY: 250 }] });
 
-    // Verify that onNodeClick was called when dragging to a different node
-    expect(onNodeClick).toHaveBeenCalled();
+    // A second call would undo the step just taken
+    expect(onNodeClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles a mouse click once, on mouse down, not again on click', () => {
+    const onNodeClick = vi.fn();
+    const { container } = render(
+      <GameCanvas
+        puzzleData={mockPuzzleData}
+        route={[{ type: 'north_pole', x: 500, y: 500 }, { type: 'house', id: 1, x: 200, y: 200 }]}
+        visitedHouses={new Set([1])}
+        gameComplete={false}
+        showingSolution={false}
+        solutionRoute={null}
+        solutionAnimationIndex={0}
+        routeAnimationProgress={1}
+        onNodeClick={onNodeClick}
+        theme={mockTheme}
+      />
+    );
+
+    const canvas = container.querySelector('canvas');
+    canvasUtils.getCanvasCoords.mockReturnValue({ x: 500, y: 500 });
+    canvasUtils.findNodeAt.mockReturnValue({ type: 'north_pole', x: 500, y: 500 });
+
+    fireEvent.mouseDown(canvas);
+    fireEvent.mouseUp(canvas);
+    fireEvent.click(canvas);
+
+    expect(onNodeClick).toHaveBeenCalledTimes(1);
   });
 
   it('should not handle interactions when game is complete', () => {
