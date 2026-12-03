@@ -14,7 +14,7 @@ export const christmasTheme = {
       "Tap or drag from the North Pole (the workshop in the middle) to start",
       "Tap or drag to each house to drop off its present",
       "Return to the North Pole to complete the route",
-      "Try to minimize your total distance!"
+      "Try to make your total trip as short as you can!"
     ]
   },
   winMessage: {

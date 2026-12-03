@@ -41,3 +41,6 @@ __pycache__/
 
 # research behind the page stays local
 research/
+
+# built from the puzzle files at dev and build time
+public/puzzles/index.json

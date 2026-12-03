@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { loadPuzzle, loadSolution } from './puzzleLoader';
+import { loadPuzzle, loadSolution, resetPuzzleIndex, discoverAvailableDates, getMostRecentAvailableDate, checkPuzzleExists } from './puzzleLoader';
 
 // Mock fetch globally
 global.fetch = vi.fn();
@@ -7,6 +7,7 @@ global.fetch = vi.fn();
 describe('puzzleLoader', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetPuzzleIndex();
   });
 
   afterEach(() => {
@@ -267,6 +268,50 @@ describe('puzzleLoader', () => {
       global.fetch.mockRejectedValueOnce(new Error('Network error'));
 
       await expect(loadSolution('2025-12-15')).rejects.toThrow('Network error');
+    });
+  });
+
+  describe('with the puzzle index', () => {
+    const index = {
+      easy: ['2026-12-31', '2027-01-06'],
+      medium: ['2026-12-30', '2026-12-31', '2027-01-05', '2027-01-06'],
+      hard: ['2027-01-06']
+    };
+    const puzzle = { date: '2027-01-06', north_pole: { x: 500, y: 500 }, houses: [], optimal_distance: 1 };
+
+    beforeEach(() => {
+      global.fetch.mockImplementation((url) => {
+        if (url.endsWith('puzzles/index.json')) return Promise.resolve({ ok: true, json: async () => index });
+        if (url.endsWith('2027/01/06_medium.json')) return Promise.resolve({ ok: true, json: async () => puzzle });
+        return Promise.resolve({ ok: false });
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('falls back across months to the latest puzzle', async () => {
+      const result = await loadPuzzle({ year: '2027', month: '02', day: '01' }, 'medium');
+      expect(result.actualDate).toBe('2027-01-06');
+      expect(result.puzzleData).toEqual(puzzle);
+    });
+
+    it('lists the days of a month from the index', async () => {
+      expect(await discoverAvailableDates('2027', '01', 'medium')).toEqual([5, 6]);
+      expect(await discoverAvailableDates('2027', '02', 'medium')).toEqual([]);
+    });
+
+    it('checks existence from the index without probing files', async () => {
+      expect(await checkPuzzleExists('2026', '12', '31', 'medium')).toBe(true);
+      expect(await checkPuzzleExists('2026', '12', '29', 'medium')).toBe(false);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('finds the most recent date when the current month has none', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2027, 1, 14));
+      expect(await getMostRecentAvailableDate('medium')).toBe('2027-01-06');
     });
   });
 });

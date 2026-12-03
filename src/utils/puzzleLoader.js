@@ -1,6 +1,54 @@
 // Get base URL for GitHub Pages deployment
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
+// List of published dates per level, built by scripts/build-puzzle-index.js.
+// Null when missing, in which case the file probing below is used instead.
+let indexPromise = null;
+
+export function loadPuzzleIndex() {
+  if (!indexPromise) {
+    indexPromise = fetch(`${BASE_URL}puzzles/index.json`)
+      .then(response => (response?.ok ? response.json() : null))
+      .then(index => (index && Array.isArray(index.medium) ? index : null))
+      .catch(() => null);
+  }
+  return indexPromise;
+}
+
+export function resetPuzzleIndex() {
+  indexPromise = null;
+}
+
+function toDateString(year, month, day) {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// Latest published date on or before the given one, across months and years
+function latestOnOrBefore(dates, dateStr) {
+  for (let i = dates.length - 1; i >= 0; i--) {
+    if (dates[i] <= dateStr) return dates[i];
+  }
+  return null;
+}
+
+async function loadIndexedPuzzle(dateStr, difficulty) {
+  const index = await loadPuzzleIndex();
+  const dates = index?.[difficulty];
+  if (!dates) return null;
+  const found = latestOnOrBefore(dates, dateStr);
+  if (!found) return null;
+  const [year, month, day] = found.split('-');
+  for (const path of [`${day}_${difficulty}.json`, `${day}.json`]) {
+    try {
+      const response = await fetch(`${BASE_URL}puzzles/${year}/${month}/${path}`);
+      if (response?.ok) return { puzzleData: await response.json(), isTest: false, actualDate: found };
+    } catch (error) {
+      // try the next name
+    }
+  }
+  return null;
+}
+
 export async function loadPuzzle(date = null, difficulty = 'medium') {
   if (!date) {
     const today = new Date();
@@ -41,6 +89,9 @@ export async function loadPuzzle(date = null, difficulty = 'medium') {
     } catch (legacyError) {
     }
     
+    const indexed = await loadIndexedPuzzle(toDateString(date.year, date.month, date.day), difficulty);
+    if (indexed) return indexed;
+
     // Find the most recent available puzzle before the requested date
     const mostRecent = await findMostRecentPuzzle(date.year, date.month, date.day, difficulty);
     if (mostRecent) {
@@ -140,6 +191,9 @@ export async function loadSolution(puzzleDate, difficulty = 'medium') {
 }
 
 export async function checkPuzzleExists(year, month, day, difficulty = 'medium') {
+  const index = await loadPuzzleIndex();
+  if (index?.[difficulty]) return index[difficulty].includes(toDateString(year, month, day));
+
   const puzzlePath = `${BASE_URL}puzzles/${year}/${month}/${day}_${difficulty}.json`;
   const getContentType = (response) => {
     const headers = response?.headers;
@@ -182,6 +236,14 @@ async function findMostRecentPuzzle(year, month, day, difficulty = 'medium') {
 }
 
 export async function discoverAvailableDates(year, month, difficulty = 'medium') {
+  const index = await loadPuzzleIndex();
+  if (index?.[difficulty]) {
+    const prefix = `${year}-${String(month).padStart(2, '0')}-`;
+    return index[difficulty]
+      .filter(date => date.startsWith(prefix))
+      .map(date => parseInt(date.slice(8), 10));
+  }
+
   const availableDays = [];
   const maxDays = 31;
   
@@ -200,6 +262,10 @@ export async function discoverAvailableDates(year, month, difficulty = 'medium')
 
 export async function getMostRecentAvailableDate(difficulty = 'medium') {
   const today = new Date();
+  const index = await loadPuzzleIndex();
+  if (index?.[difficulty]) {
+    return latestOnOrBefore(index[difficulty], toDateString(today.getFullYear(), today.getMonth() + 1, today.getDate()));
+  }
   const year = String(today.getFullYear());
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = today.getDate();
