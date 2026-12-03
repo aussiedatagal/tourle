@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # 10:05 UTC is just after midnight in the earliest time zone (UTC+14),
+    # so each day's puzzle is unlocked before any player's day starts
+    - cron: '5 10 * * *'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +34,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Unlock puzzles whose day has come
+        run: bash scripts/release-puzzles.sh
+        env:
+          PUZZLE_KEY: ${{ secrets.PUZZLE_KEY }}
+          TZ: Pacific/Kiritimati
 
       - name: Build
         run: npm run build
