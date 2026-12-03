@@ -13,6 +13,9 @@ import { themes } from './themes';
 import { getMostRecentAvailableDate, checkPuzzleExists, loadSolution, loadMonth, loadPuzzleIndex } from './utils/puzzleLoader';
 import { readLinkParams } from './utils/linkParams';
 import { LoadingOverlay } from './components/LoadingOverlay';
+import { Snowfall } from './components/Snowfall';
+import { AdventCalendar } from './components/AdventCalendar';
+import { useVictoryLap } from './hooks/useVictoryLap';
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -145,6 +148,7 @@ function App() {
     revealHardSolution,
     isLoading
   } = useGameState(selectedDate, selectedDifficulty, setSelectedDate);
+  const lap = useVictoryLap({ gameComplete, puzzleData, difficulty: selectedDifficulty });
 
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -176,14 +180,16 @@ function App() {
   }, [selectedDate, puzzleData]);
 
   useEffect(() => {
-    if (gameComplete && !showWinMessage && !winMessageDismissedRef.current) {
-      setShowWinMessage(true);
-      winMessageDismissedRef.current = false; // Reset when showing
-    } else if (!gameComplete) {
+    if (!gameComplete) {
       setShowWinMessage(false);
       winMessageDismissedRef.current = false; // Reset when game is reset
+      return undefined;
     }
-  }, [gameComplete, showWinMessage]);
+    // Wait for Santa's lap, then a moment to look at the two routes
+    if (lap.phase !== 'done' || showWinMessage || winMessageDismissedRef.current) return undefined;
+    const timer = setTimeout(() => setShowWinMessage(true), 900);
+    return () => clearTimeout(timer);
+  }, [gameComplete, showWinMessage, lap.phase]);
 
   const finalEfficiency = gameComplete ? efficiency : '-';
 
@@ -215,7 +221,9 @@ function App() {
           theme={theme}
           revealHardSolution={revealHardSolution}
           difficulty={selectedDifficulty}
+          lap={lap}
         />
+        {theme.effects?.snow && <Snowfall />}
         {isLoading && <LoadingOverlay />}
       </div>
 
@@ -242,12 +250,21 @@ function App() {
         onShowStatistics={() => setShowStatistics(true)}
       />
 
-      <DateSelector
-        selectedDate={selectedDate}
-        onDateChange={setSelectedDate}
-        theme={theme}
-        difficulty={selectedDifficulty}
-      />
+      {theme.effects?.adventCalendar ? (
+        <AdventCalendar
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+          difficulty={selectedDifficulty}
+          refreshKey={gameComplete}
+        />
+      ) : (
+        <DateSelector
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+          theme={theme}
+          difficulty={selectedDifficulty}
+        />
+      )}
 
       <WinMessage
         efficiency={finalEfficiency}

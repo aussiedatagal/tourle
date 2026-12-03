@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { setupCanvas, getCanvasCoords, findNodeAt } from '../utils/canvasUtils';
 import { render } from '../utils/renderer';
 
-export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, showingSolution, solutionRoute, solutionAnimationIndex, routeAnimationProgress, onNodeClick, theme, revealHardSolution, difficulty }) {
+export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, showingSolution, solutionRoute, solutionAnimationIndex, routeAnimationProgress, onNodeClick, theme, revealHardSolution, difficulty, lap = null }) {
   const canvasRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartNode, setDragStartNode] = useState(null);
@@ -25,7 +25,10 @@ export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, sho
     if (!canvas) return;
 
     setupCanvas(canvas);
-    const handleResize = () => setupCanvas(canvas);
+    const handleResize = () => {
+      setupCanvas(canvas);
+      setScrollKey(prev => prev + 1); // redraw at the new size
+    };
     window.addEventListener('resize', handleResize);
 
     return () => window.removeEventListener('resize', handleResize);
@@ -291,9 +294,10 @@ export function GameCanvas({ puzzleData, route, visitedHouses, gameComplete, sho
       routeAnimationProgress,
       dragStartNode,
       dragTargetNode,
-      theme
+      theme,
+      lap
     );
-  }, [puzzleData, route, visitedHouses, showingSolution, solutionRoute, solutionAnimationIndex, routeAnimationProgress, dragStartNode, dragTargetNode, theme, scrollKey]);
+  }, [puzzleData, route, visitedHouses, showingSolution, solutionRoute, solutionAnimationIndex, routeAnimationProgress, dragStartNode, dragTargetNode, theme, scrollKey, lap]);
 
   // Hidden backdoor: keyboard shortcut (Ctrl+Shift+H) to reveal hard solution
   useEffect(() => {

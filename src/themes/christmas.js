@@ -44,6 +44,11 @@ export const christmasTheme = {
     textSecondary: '#b8d4f0',
     gold: '#ffd700'
   },
+  effects: {
+    snow: true,
+    litHouses: true,
+    adventCalendar: true
+  },
   icons: {
     instructionBullet: '❄️',
     node: '🏠', // House for unvisited nodes

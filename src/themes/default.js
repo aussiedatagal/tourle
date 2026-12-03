@@ -44,6 +44,11 @@ export const defaultTheme = {
     textSecondary: '#b8d4f0',
     gold: '#ffd700'
   },
+  effects: {
+    snow: false,
+    litHouses: false,
+    adventCalendar: false
+  },
   icons: {
     instructionBullet: '📍',
     node: '🏠', // House for unvisited nodes

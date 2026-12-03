@@ -1,3 +1,5 @@
+import { pointAlong, routeUpTo } from './routeGeometry';
+
 export function render(
   ctx,
   canvas,
@@ -10,7 +12,8 @@ export function render(
   routeAnimationProgress,
   dragStartNode,
   dragTargetNode,
-  theme
+  theme,
+  lap = null
 ) {
   if (!puzzleData || !ctx) return;
   if (!theme || !theme.icons) {
@@ -46,6 +49,12 @@ export function render(
   drawHouses(ctx, puzzleData, visitedHouses, theme, scale);
   drawNorthPole(ctx, puzzleData, route, visitedHouses, theme, scale);
 
+  // After finishing, the shortest route draws in gold under the player's route,
+  // so matching legs show as a gold edge and different legs stand apart
+  if (lap?.best && (lap.phase === 'best' || lap.phase === 'done')) {
+    drawBestUnder(ctx, routeUpTo(lap.best, lap.phase === 'done' ? 1 : lap.progress), theme);
+  }
+
   if (route.length >= 2) {
     drawRoute(ctx, route, routeAnimationProgress, theme);
   }
@@ -54,7 +63,13 @@ export function render(
     drawDragPreview(ctx, dragStartNode, dragTargetNode, theme);
   }
 
-  drawRouteNodes(ctx, puzzleData, route, routeAnimationProgress, theme, scale);
+  if (lap && lap.phase !== 'idle') {
+    const share = lap.phase === 'flying' ? easeInOut(lap.progress) : 1;
+    const at = pointAlong(route, share);
+    if (at) drawVehicle(ctx, at.x, at.y, theme, scale);
+  } else {
+    drawRouteNodes(ctx, puzzleData, route, routeAnimationProgress, theme, scale);
+  }
 
   if (showingSolution && solutionRoute && solutionRoute.length > 1) {
     drawSolutionRoute(ctx, solutionRoute, solutionAnimationIndex, theme);
@@ -168,19 +183,44 @@ function drawDragPreview(ctx, fromNode, toNode, theme) {
 
 function drawHouses(ctx, puzzleData, visitedHouses, theme, scale = 1) {
   if (!theme || !theme.icons) return;
-  
+
   const baseFontSize = 28;
   const fontSize = baseFontSize * scale;
-  ctx.font = `${fontSize}px Arial`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   for (const house of puzzleData.houses) {
-    const emoji = (visitedHouses && visitedHouses.has(house.id))
-      ? (theme.icons.nodeVisited || '🎁')
-      : (theme.icons.node || '🏠');
-    ctx.fillText(emoji, house.x, house.y);
+    const delivered = visitedHouses && visitedHouses.has(house.id);
+    if (delivered && theme.effects?.litHouses) {
+      drawLitHouse(ctx, house, fontSize, theme);
+      continue;
+    }
+    ctx.font = `${fontSize}px Arial`;
+    ctx.fillText(delivered ? (theme.icons.nodeVisited || '🎁') : (theme.icons.node || '🏠'), house.x, house.y);
   }
+}
+
+// A delivered house: warm window glow, a wisp of chimney smoke and a present
+function drawLitHouse(ctx, house, fontSize, theme) {
+  const glow = ctx.createRadialGradient(house.x, house.y, fontSize * 0.1, house.x, house.y, fontSize * 0.95);
+  glow.addColorStop(0, 'rgba(255, 200, 80, 0.75)');
+  glow.addColorStop(1, 'rgba(255, 200, 80, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(house.x, house.y, fontSize * 0.95, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(220, 225, 235, 0.45)';
+  [[0.22, -0.62, 0.11], [0.3, -0.82, 0.14], [0.2, -1.04, 0.17]].forEach(([dx, dy, r]) => {
+    ctx.beginPath();
+    ctx.arc(house.x + dx * fontSize, house.y + dy * fontSize, r * fontSize, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.font = `${fontSize}px Arial`;
+  ctx.fillText(theme.icons.node || '🏠', house.x, house.y);
+  ctx.font = `${fontSize * 0.55}px Arial`;
+  ctx.fillText(theme.icons.nodeVisited || '🎁', house.x + fontSize * 0.42, house.y + fontSize * 0.32);
 }
 
 function drawNorthPole(ctx, puzzleData, route, visitedHouses, theme, scale = 1) {
@@ -268,3 +308,30 @@ function drawSolutionRouteNodes(ctx, solutionRoute, solutionAnimationIndex, them
   }
 }
 
+
+function easeInOut(t) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function drawVehicle(ctx, x, y, theme, scale = 1) {
+  const fontSize = 24 * scale;
+  ctx.font = `${fontSize}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(theme.icons.vehicle || '🦌🎅', x, y - 20 * scale);
+}
+
+function drawBestUnder(ctx, bestRoute, theme) {
+  if (!bestRoute || bestRoute.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = theme.colors.solution;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 11;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  bestRoute.forEach((point, i) => (i === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y)));
+  ctx.stroke();
+  ctx.restore();
+}

@@ -89,8 +89,9 @@ export function setupCanvas(canvas) {
   // Still cap at 1000px max
   const maxSize = Math.min(containerWidth, availableHeight, 1000);
 
-  canvas.width = 1000;
-  canvas.height = 1000;
+  // Setting width or height wipes the drawing, so only set them when they change
+  if (canvas.width !== 1000) canvas.width = 1000;
+  if (canvas.height !== 1000) canvas.height = 1000;
   canvas.style.width = maxSize + 'px';
   canvas.style.height = maxSize + 'px';
 }
