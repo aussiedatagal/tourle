@@ -11,6 +11,7 @@ import { Instructions } from './components/Instructions';
 import { Statistics } from './components/Statistics';
 import { themes } from './themes';
 import { getMostRecentAvailableDate, checkPuzzleExists, loadSolution } from './utils/puzzleLoader';
+import { readLinkParams } from './utils/linkParams';
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -24,8 +25,12 @@ function App() {
 
   const [selectedDate, setSelectedDate] = useState(null);
   const [isInitializing, setIsInitializing] = useState(true);
+  // A shared link picks the puzzle on first load only
+  const [linkParams] = useState(() => readLinkParams());
+  const firstLoadRef = useRef(true);
 
   const [selectedDifficulty, setSelectedDifficulty] = useState(() => {
+    if (linkParams.difficulty) return linkParams.difficulty;
     const savedDifficulty = localStorage.getItem('tsp-selected-difficulty');
     return savedDifficulty && ['easy', 'medium', 'hard'].includes(savedDifficulty)
       ? savedDifficulty
@@ -34,7 +39,11 @@ function App() {
 
   useEffect(() => {
     const initializeDate = async () => {
-      const savedDate = localStorage.getItem('tsp-selected-date');
+      // First load opens the shared link's date or today's puzzle. Later runs
+      // (changing level) keep the date being played.
+      const isFirstLoad = firstLoadRef.current;
+      firstLoadRef.current = false;
+      const savedDate = isFirstLoad ? linkParams.date : localStorage.getItem('tsp-selected-date');
       if (savedDate) {
         const [year, month, day] = savedDate.split('-');
         if (year && month && day && parseInt(day) >= 1 && parseInt(day) <= 31) {
@@ -54,7 +63,7 @@ function App() {
               setIsInitializing(false);
               return;
             }
-          } else {
+          } else if (!isFirstLoad) {
             setSelectedDate(savedDate);
             setIsInitializing(false);
             return;

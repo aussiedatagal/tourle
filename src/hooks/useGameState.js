@@ -20,6 +20,9 @@ export function useGameState(selectedDate = null, difficulty = 'medium', onDateC
   const routeAnimationRef = useRef(null);
 
   useEffect(() => {
+    // Wait until the app has chosen a date, or a default load of today's
+    // puzzle can race with it and win
+    if (selectedDate === null && onDateChange) return;
     const loadForDate = async () => {
       try {
         const dateObj = selectedDate
