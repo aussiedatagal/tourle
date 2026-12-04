@@ -45,7 +45,7 @@ exports[`WinMessage > should match snapshot when visible with medium difficulty 
             <span
               class="win-stat-label"
             >
-              Distance:
+              Your route:
             </span>
             <span>
               105.20
@@ -57,7 +57,7 @@ exports[`WinMessage > should match snapshot when visible with medium difficulty 
             <span
               class="win-stat-label"
             >
-              Optimal:
+              Shortest route:
             </span>
             <span>
               100.50
@@ -77,21 +77,6 @@ exports[`WinMessage > should match snapshot when visible with medium difficulty 
           </div>
         </div>
         <div
-          class="win-message-difficulty-prompt"
-        >
-          <p>
-            Great job! Ready for a bigger challenge?
-          </p>
-          <button
-            class="btn btn-primary"
-            title="Try Hard difficulty"
-          >
-            Try 
-            Hard
-             Difficulty
-          </button>
-        </div>
-        <div
           class="win-message-actions"
         >
           <button
@@ -105,6 +90,21 @@ exports[`WinMessage > should match snapshot when visible with medium difficulty 
             title="Share your score"
           >
             Share
+          </button>
+        </div>
+        <div
+          class="win-message-difficulty-prompt"
+        >
+          <p>
+            Ready for a bigger challenge?
+          </p>
+          <button
+            class="btn btn-primary"
+            title="Try Hard difficulty"
+          >
+            Try 
+            Hard
+             Difficulty
           </button>
         </div>
       </div>
@@ -158,7 +158,7 @@ exports[`WinMessage > should match snapshot with easy difficulty (shows next dif
             <span
               class="win-stat-label"
             >
-              Distance:
+              Your route:
             </span>
             <span>
               111.50
@@ -170,7 +170,7 @@ exports[`WinMessage > should match snapshot with easy difficulty (shows next dif
             <span
               class="win-stat-label"
             >
-              Optimal:
+              Shortest route:
             </span>
             <span>
               100.50
@@ -190,21 +190,6 @@ exports[`WinMessage > should match snapshot with easy difficulty (shows next dif
           </div>
         </div>
         <div
-          class="win-message-difficulty-prompt"
-        >
-          <p>
-            Great job! Ready for a bigger challenge?
-          </p>
-          <button
-            class="btn btn-primary"
-            title="Try Medium difficulty"
-          >
-            Try 
-            Medium
-             Difficulty
-          </button>
-        </div>
-        <div
           class="win-message-actions"
         >
           <button
@@ -218,6 +203,21 @@ exports[`WinMessage > should match snapshot with easy difficulty (shows next dif
             title="Share your score"
           >
             Share
+          </button>
+        </div>
+        <div
+          class="win-message-difficulty-prompt"
+        >
+          <p>
+            Ready for a bigger challenge?
+          </p>
+          <button
+            class="btn btn-primary"
+            title="Try Medium difficulty"
+          >
+            Try 
+            Medium
+             Difficulty
           </button>
         </div>
       </div>
@@ -271,7 +271,7 @@ exports[`WinMessage > should match snapshot with hard difficulty (no next diffic
             <span
               class="win-stat-label"
             >
-              Distance:
+              Your route:
             </span>
             <span>
               102.50
@@ -283,7 +283,7 @@ exports[`WinMessage > should match snapshot with hard difficulty (no next diffic
             <span
               class="win-stat-label"
             >
-              Optimal:
+              Shortest route:
             </span>
             <span>
               100.50
@@ -369,7 +369,7 @@ exports[`WinMessage > should match snapshot with no attempts 1`] = `
             <span
               class="win-stat-label"
             >
-              Distance:
+              Your route:
             </span>
             <span>
               100.50
@@ -381,27 +381,12 @@ exports[`WinMessage > should match snapshot with no attempts 1`] = `
             <span
               class="win-stat-label"
             >
-              Optimal:
+              Shortest route:
             </span>
             <span>
               100.50
             </span>
           </div>
-        </div>
-        <div
-          class="win-message-difficulty-prompt"
-        >
-          <p>
-            Great job! Ready for a bigger challenge?
-          </p>
-          <button
-            class="btn btn-primary"
-            title="Try Hard difficulty"
-          >
-            Try 
-            Hard
-             Difficulty
-          </button>
         </div>
         <div
           class="win-message-actions"
@@ -417,6 +402,21 @@ exports[`WinMessage > should match snapshot with no attempts 1`] = `
             title="Share your score"
           >
             Share
+          </button>
+        </div>
+        <div
+          class="win-message-difficulty-prompt"
+        >
+          <p>
+            Ready for a bigger challenge?
+          </p>
+          <button
+            class="btn btn-primary"
+            title="Try Hard difficulty"
+          >
+            Try 
+            Hard
+             Difficulty
           </button>
         </div>
       </div>

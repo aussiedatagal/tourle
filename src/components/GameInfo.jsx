@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DifficultySelector } from './DifficultySelector';
-import { getBestScore, getStatistics } from '../utils/scoreStorage';
+import { getBestScore } from '../utils/scoreStorage';
+import { buildShareText } from '../utils/shareText';
 
 export function GameInfo({ 
   puzzleData, 
@@ -29,47 +30,7 @@ export function GameInfo({
   const handleShare = async () => {
     if (!puzzleData || !gameComplete) return;
 
-    const baseUrl = window.location.origin + window.location.pathname;
-    const cleanDate = puzzleData.date.replace(' (Test)', '');
-    const shareUrl = `${baseUrl}?date=${cleanDate}&difficulty=${selectedDifficulty}`;
-    
-    const difficultyLabel = selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1);
-    const efficiencyNum = parseFloat(efficiency.replace('%', ''));
-    const stats = getStatistics();
-    
-    let emoji = '🎯';
-    if (efficiencyNum >= 95) emoji = '🌟';
-    else if (efficiencyNum >= 90) emoji = '🎉';
-    else if (efficiencyNum >= 80) emoji = '✨';
-    else if (efficiencyNum >= 70) emoji = '👍';
-    else emoji = '🎯';
-    
-    let shareText = `🎄 Travelling Salesman Puzzle ${cleanDate} (${difficultyLabel}) ${emoji}\n\n`;
-    shareText += `📏 Distance: ${currentDistance.toFixed(2)}\n`;
-    shareText += `⭐ Optimal: ${puzzleData.optimal_distance.toFixed(2)}\n`;
-    shareText += `📊 Efficiency: ${efficiency}\n`;
-    if (attempts > 0) {
-      shareText += `🎯 Attempts: ${attempts}\n`;
-    }
-    
-    if (stats && stats.totalPuzzlesCompleted > 0) {
-      shareText += `\n📈 Overall Stats:\n`;
-      shareText += `   • Puzzles Completed: ${stats.totalPuzzlesCompleted}\n`;
-      if (stats.currentStreak > 0) {
-        shareText += `   • Current Streak: 🔥 ${stats.currentStreak} day${stats.currentStreak !== 1 ? 's' : ''}\n`;
-      }
-      if (stats.bestStreak > 0) {
-        shareText += `   • Best Streak: ⭐ ${stats.bestStreak} day${stats.bestStreak !== 1 ? 's' : ''}\n`;
-      }
-      shareText += `   • Total Attempts: ${stats.totalAttempts}\n`;
-      shareText += `   • Average Efficiency: ${stats.averageEfficiency.toFixed(2)}%\n`;
-      shareText += `   • Best Efficiency: ${stats.bestEfficiency.toFixed(2)}%\n`;
-      if (stats.puzzlesByDifficulty) {
-        shareText += `   • By Difficulty: Easy ${stats.puzzlesByDifficulty.easy}, Medium ${stats.puzzlesByDifficulty.medium}, Hard ${stats.puzzlesByDifficulty.hard}\n`;
-      }
-    }
-    
-    shareText += `\n🔗 ${shareUrl}`;
+    const shareText = buildShareText({ puzzleData, difficulty: selectedDifficulty, efficiency });
 
     try {
       await navigator.clipboard.writeText(shareText);
@@ -119,11 +80,11 @@ export function GameInfo({
         />
       </div>
       <div className="info-item">
-        <span className="label">Distance:</span>
+        <span className="label">Your route:</span>
         <span>{currentDistance.toFixed(2)}</span>
       </div>
       <div className="info-item">
-        <span className="label">Optimal:</span>
+        <span className="label">Shortest:</span>
         <span>{puzzleData.optimal_distance.toFixed(2)}</span>
       </div>
       <div className="info-item">

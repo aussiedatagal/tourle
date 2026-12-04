@@ -148,7 +148,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
     await expect(gameInfo).toBeVisible();
     
     // Check that distance is displayed
-    await expect(page.locator('.game-info .info-item').filter({ hasText: 'Distance:' })).toBeVisible();
+    await expect(page.locator('.game-info .info-item').filter({ hasText: 'Your route:' })).toBeVisible();
     
     // Check for console errors and page errors
     const allErrors = await getPageErrors(page);
@@ -225,7 +225,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
     await page.waitForTimeout(300);
     
     // Check that distance has changed (indicating route was updated)
-    const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+    const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
     expect(distanceText).toBeTruthy();
     
     // Check for console errors and page errors
@@ -249,7 +249,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
     const canvasBox = await canvas.boundingBox();
     
     // Get initial distance
-    const initialDistanceElement = page.locator('.game-info .info-item').filter({ hasText: 'Distance:' });
+    const initialDistanceElement = page.locator('.game-info .info-item').filter({ hasText: 'Your route:' });
     const initialDistance = await initialDistanceElement.textContent();
     
     // Click on canvas at multiple positions to try to hit nodes
@@ -283,7 +283,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
     await page.waitForTimeout(300);
     
     // Distance should have changed (or button should be disabled if route is empty)
-    const distanceAfterUndo = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+    const distanceAfterUndo = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
     
     // Check for console errors and page errors
     const allErrors = await getPageErrors(page);
@@ -317,7 +317,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
     await page.waitForTimeout(500);
     
     // Distance should be reset (or very low)
-    const distanceAfterReset = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+    const distanceAfterReset = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
     expect(distanceAfterReset).toBeTruthy();
     
     // Check for console errors and page errors
@@ -607,7 +607,7 @@ test.describe('Travelling Salesman Puzzle - E2E Tests', () => {
       }
       
       // Check that distance is displayed
-      const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+      const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
       expect(distanceText).toBeTruthy();
       
       // Try reset
@@ -749,7 +749,7 @@ test.describe('Mobile View Tests', () => {
     await page.waitForTimeout(300);
     
     // Check that distance has changed (indicating route was updated)
-    const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+    const distanceText = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
     expect(distanceText).toBeTruthy();
     
     // Check for console errors and page errors
@@ -843,7 +843,7 @@ test.describe('Mobile View Tests', () => {
     const canvasBox = await canvas.boundingBox();
     
     // Get initial distance
-    const initialDistanceElement = page.locator('.game-info .info-item').filter({ hasText: 'Distance:' });
+    const initialDistanceElement = page.locator('.game-info .info-item').filter({ hasText: 'Your route:' });
     const initialDistance = await initialDistanceElement.textContent();
     
     // Tap on canvas at multiple positions to try to hit nodes
@@ -875,7 +875,7 @@ test.describe('Mobile View Tests', () => {
     await page.waitForTimeout(300);
     
     // Distance should have changed (or button should be disabled if route is empty)
-    const distanceAfterUndo = await page.locator('.game-info .info-item').filter({ hasText: 'Distance:' }).textContent();
+    const distanceAfterUndo = await page.locator('.game-info .info-item').filter({ hasText: 'Your route:' }).textContent();
     
     // Check for console errors and page errors
     const allErrors = await getPageErrors(page);
@@ -947,7 +947,7 @@ test.describe('Mobile View Tests', () => {
     expect(gameInfoBox.height).toBeGreaterThan(0);
     
     // Check that distance is displayed
-    await expect(page.locator('.game-info .info-item').filter({ hasText: 'Distance:' })).toBeVisible();
+    await expect(page.locator('.game-info .info-item').filter({ hasText: 'Your route:' })).toBeVisible();
     
     // Check for console errors and page errors
     const allErrors = await getPageErrors(page);

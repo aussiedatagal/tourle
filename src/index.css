@@ -1365,3 +1365,83 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
     .advent-door { transition: none; }
 }
+
+/* "Return to the North Pole" sits on the map, where the player is looking */
+.canvas-container .return-reminder {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 420px;
+    margin: 0;
+    padding: 10px 14px;
+    background: rgba(10, 14, 39, 0.88);
+    pointer-events: none;
+    animation: none;
+}
+
+.canvas-container .return-reminder p {
+    font-size: 0.95em;
+}
+
+/* Result box: title on one line, buttons before the next-level prompt */
+.win-message-header h2 {
+    white-space: nowrap;
+    font-size: clamp(1.3em, 5vw, 2em);
+}
+
+.win-message-actions {
+    margin-top: 10px;
+}
+
+@media (max-width: 768px) {
+    .win-message-overlay {
+        padding: 12px;
+    }
+
+    .win-message-modal {
+        max-height: calc(100dvh - 24px);
+    }
+
+    .win-message-content > p:first-child {
+        font-size: 1em;
+        margin-bottom: 6px;
+    }
+
+    .efficiency-result {
+        margin: 6px 0 10px !important;
+    }
+
+    .win-message-stats {
+        margin: 10px 0;
+        gap: 2px;
+    }
+
+    .win-stat-item {
+        padding: 5px 0;
+    }
+
+    .win-message-actions {
+        flex-direction: row;
+    }
+
+    .win-message-actions .btn {
+        flex: 1;
+        width: auto;
+    }
+
+    .win-message-difficulty-prompt {
+        margin: 12px 0 0;
+        padding: 12px;
+    }
+
+    .win-message-difficulty-prompt p {
+        margin-bottom: 8px;
+        font-size: 1em;
+    }
+}
+
+.win-message-actions .btn {
+    font-size: 1em;
+}

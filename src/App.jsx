@@ -16,6 +16,7 @@ import { LoadingOverlay } from './components/LoadingOverlay';
 import { Snowfall } from './components/Snowfall';
 import { AdventCalendar } from './components/AdventCalendar';
 import { useVictoryLap } from './hooks/useVictoryLap';
+import { celebrate } from './utils/celebrate';
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -150,6 +151,8 @@ function App() {
   } = useGameState(selectedDate, selectedDifficulty, setSelectedDate);
   const lap = useVictoryLap({ gameComplete, puzzleData, difficulty: selectedDifficulty });
 
+  useEffect(() => (gameComplete ? celebrate() : undefined), [gameComplete]);
+
   useEffect(() => {
     if (!import.meta.env.DEV) return;
 
@@ -224,6 +227,7 @@ function App() {
           lap={lap}
         />
         {theme.effects?.snow && <Snowfall />}
+        <ReturnReminder isVisible={showReminder} theme={theme} />
         {isLoading && <LoadingOverlay />}
       </div>
 
@@ -236,6 +240,7 @@ function App() {
         theme={theme}
         difficulty={selectedDifficulty}
         onShowInstructions={() => setShowInstructions(true)}
+        gameComplete={gameComplete}
       />
 
       <GameInfo
@@ -291,8 +296,6 @@ function App() {
           winMessageDismissedRef.current = false;
         }}
       />
-
-      <ReturnReminder isVisible={showReminder} theme={theme} />
 
       <Statistics
         puzzleData={puzzleData}

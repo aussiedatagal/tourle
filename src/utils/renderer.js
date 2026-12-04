@@ -200,27 +200,12 @@ function drawHouses(ctx, puzzleData, visitedHouses, theme, scale = 1) {
   }
 }
 
-// A delivered house: warm window glow, a wisp of chimney smoke and a present
+// A delivered house: the house stays clear, with its present beside it
 function drawLitHouse(ctx, house, fontSize, theme) {
-  const glow = ctx.createRadialGradient(house.x, house.y, fontSize * 0.1, house.x, house.y, fontSize * 0.95);
-  glow.addColorStop(0, 'rgba(255, 200, 80, 0.75)');
-  glow.addColorStop(1, 'rgba(255, 200, 80, 0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(house.x, house.y, fontSize * 0.95, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = 'rgba(220, 225, 235, 0.45)';
-  [[0.22, -0.62, 0.11], [0.3, -0.82, 0.14], [0.2, -1.04, 0.17]].forEach(([dx, dy, r]) => {
-    ctx.beginPath();
-    ctx.arc(house.x + dx * fontSize, house.y + dy * fontSize, r * fontSize, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
   ctx.font = `${fontSize}px Arial`;
   ctx.fillText(theme.icons.node || '🏠', house.x, house.y);
-  ctx.font = `${fontSize * 0.55}px Arial`;
-  ctx.fillText(theme.icons.nodeVisited || '🎁', house.x + fontSize * 0.42, house.y + fontSize * 0.32);
+  ctx.font = `${fontSize * 0.6}px Arial`;
+  ctx.fillText(theme.icons.nodeVisited || '🎁', house.x + fontSize * 0.45, house.y + fontSize * 0.35);
 }
 
 function drawNorthPole(ctx, puzzleData, route, visitedHouses, theme, scale = 1) {

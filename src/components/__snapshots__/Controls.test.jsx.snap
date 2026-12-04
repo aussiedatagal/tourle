@@ -29,6 +29,7 @@ exports[`Controls > should match snapshot with empty route 1`] = `
         </button>
       </div>
       <button
+        aria-label="How to play"
         class="btn btn-secondary"
         title="Show instructions"
       >
@@ -58,6 +59,7 @@ exports[`Controls > should match snapshot with hard difficulty (no give up butto
         Reset Route
       </button>
       <button
+        aria-label="How to play"
         class="btn btn-secondary"
         title="Show instructions"
       >
@@ -96,6 +98,7 @@ exports[`Controls > should match snapshot with route in progress 1`] = `
         </button>
       </div>
       <button
+        aria-label="How to play"
         class="btn btn-secondary"
         title="Show instructions"
       >
@@ -134,6 +137,7 @@ exports[`Controls > should match snapshot with solution showing 1`] = `
         </button>
       </div>
       <button
+        aria-label="How to play"
         class="btn btn-secondary"
         title="Show instructions"
       >

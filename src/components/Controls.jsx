@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function Controls({ route, onUndo, onReset, onToggleSolution, showingSolution, theme, difficulty, onShowInstructions }) {
+export function Controls({ route, onUndo, onReset, onToggleSolution, showingSolution, theme, difficulty, onShowInstructions, gameComplete = false }) {
   const isHard = difficulty === 'hard';
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
@@ -31,7 +31,7 @@ export function Controls({ route, onUndo, onReset, onToggleSolution, showingSolu
         <button className="btn" onClick={onReset}>
           Reset Route
         </button>
-        {!isHard && (
+        {!isHard && !gameComplete && (
           <div className="give-up-button-wrapper">
             <button
               className="btn btn-warning"
@@ -46,6 +46,7 @@ export function Controls({ route, onUndo, onReset, onToggleSolution, showingSolu
             className="btn btn-secondary"
             onClick={onShowInstructions}
             title="Show instructions"
+            aria-label="How to play"
           >
             {isMobile ? '📖' : '📖 Instructions'}
           </button>

@@ -18,7 +18,7 @@ export const christmasTheme = {
     ]
   },
   winMessage: {
-    title: "🎉 Route Complete! 🎉",
+    title: "🎉 Route complete!",
     description: "You visited all houses and returned to the North Pole!",
     efficiencyLabel: "Your efficiency:"
   },
