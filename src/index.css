@@ -1445,3 +1445,21 @@ h1 {
 .win-message-actions .btn {
     font-size: 1em;
 }
+
+.canvas-container .return-reminder.at-top {
+    top: 18px;
+    bottom: auto;
+}
+
+@media (max-width: 768px) {
+    .canvas-container .return-reminder {
+        padding: 6px 10px;
+        bottom: 12px;
+    }
+    .canvas-container .return-reminder.at-top {
+        top: 12px;
+    }
+    .canvas-container .return-reminder p {
+        font-size: 0.85em;
+    }
+}

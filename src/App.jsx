@@ -227,7 +227,7 @@ function App() {
           lap={lap}
         />
         {theme.effects?.snow && <Snowfall />}
-        <ReturnReminder isVisible={showReminder} theme={theme} />
+        <ReturnReminder isVisible={showReminder} theme={theme} atTop={(puzzleData?.north_pole?.y ?? 0) > 500} />
         {isLoading && <LoadingOverlay />}
       </div>
 
